@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDisplayName</key><string>NavPod</string>
+  <key>CFBundleIdentifier</key><string>com.navpod.app</string>
+  <key>CFBundleShortVersionString</key><string>1.0.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>NavPod uses Bluetooth LE to send turn instructions to your display.</string>
+  <key>NSLocationWhenInUseUsageDescription</key><string>NavPod uses your location to calculate turn-by-turn navigation.</string>
+  <key>NSLocationAlwaysAndWhenInUseUsageDescription</key><string>Allow background location so navigation continues while your phone is locked during a ride.</string>
+  <key>NSLocationAlwaysUsageDescription</key><string>Background location keeps active motorcycle navigation running while the screen is off.</string>
+  <key>UIBackgroundModes</key><array><string>location</string><string>bluetooth-central</string></array>
+  <key>CADisableMinimumFrameDurationOnPhone</key><true/>
+  <key>ITSAppUsesNonExemptEncryption</key><false/>
+  <key>UILaunchStoryboardName</key><string>LaunchScreen</string>
+  <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+</dict></plist>

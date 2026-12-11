@@ -1,0 +1,36 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronRight, KeyRound, MapPin, Navigation, Play, ShieldCheck, Volume2, Vibrate } from 'lucide-react';
+import { useState } from 'react';
+import { RangeControl, ScreenHeader, Segmented, Toggle } from '../components/ui';
+import { useNavPod } from '../state/NavPodContext';
+
+export default function SettingsScreen() {
+  const { settings, updateSettings, notify } = useNavPod();
+  const [page, setPage] = useState<'main' | 'navigation'>('main');
+  const volumePreset = settings.volume <= 45 ? 'low' : settings.volume <= 85 ? 'medium' : 'high';
+
+  const testVoice = () => {
+    if (!('speechSynthesis' in window)) { notify('Voice is unavailable', 'This browser does not provide speech synthesis.', 'warning'); return; }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance('Turn left');
+    utterance.volume = settings.volume / 100;
+    utterance.rate = settings.speechRate === 'very-fast' ? 1.5 : settings.speechRate === 'fast' ? 1.22 : 1;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  return <div className="settings-screen"><AnimatePresence mode="wait">
+    {page === 'main' ? <motion.div key="main" initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -14 }} transition={{ duration: .2 }}>
+      <ScreenHeader title="Settings" />
+      <section className="settings-group"><p className="settings-label">NAVIGATION</p><button className="settings-navigation-link" onClick={() => setPage('navigation')}><span className="settings-row-icon blue"><Navigation size={20} /></span><span><strong>Navigation Settings</strong><small>Voice guidance {settings.voice ? 'on' : 'off'} · Routing preferences</small></span><ChevronRight size={18} /></button></section>
+      <section className="settings-group"><p className="settings-label">DISPLAY & FEEDBACK</p><div className="settings-card"><RangeControl label="Display brightness" min={10} value={settings.brightness} onChange={value => updateSettings({ brightness: value })} /><div className="preference-field"><label>DISPLAY TIMEOUT</label><Segmented label="Settings display timeout" value={settings.displayTimeout} onChange={value => updateSettings({ displayTimeout: value })} options={[{ value: 0, label: 'Always' }, { value: 15, label: '15 sec' }, { value: 30, label: '30 sec' }, { value: 60, label: '60 sec' }]} /></div><RangeControl label="Vibration intensity" value={settings.vibration} onChange={value => updateSettings({ vibration: value })} /></div></section>
+      <section className="settings-group"><p className="settings-label">GENERAL</p><div className="settings-card"><div className="preference-field units-field"><label>UNITS</label><Segmented label="Settings units" value={settings.units} onChange={value => updateSettings({ units: value })} options={[{ value: 'metric', label: 'Kilometres' }, { value: 'imperial', label: 'Miles' }]} /></div><div className="setting-row"><div><h3>Automatic reconnection</h3><p>Reconnect to your NavPod after a lost link</p></div><Toggle label="Automatic reconnection" checked={settings.autoReconnect} onChange={value => updateSettings({ autoReconnect: value })} /></div></div></section>
+      <section className="settings-group"><p className="settings-label">SEARCH REGION</p><div className="region-card"><span className="settings-row-icon"><MapPin size={20} /></span><div><strong>India</strong><p>Search and autocomplete are restricted to Indian locations.</p></div><span className="region-badge">IN</span></div></section>
+    </motion.div> : <motion.div key="navigation" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 18 }} transition={{ duration: .2 }}>
+      <ScreenHeader title="Navigation Settings" onBack={() => setPage('main')} />
+      <section className="settings-group"><p className="settings-label">VOICE GUIDANCE</p><div className="settings-card voice-settings-card"><div className="setting-row voice-master-row"><span className="settings-row-icon blue"><Volume2 size={20} /></span><div><h3>Enable Voice Guidance</h3><p>{settings.voice ? 'Spoken turn instructions are on' : 'Display and vibration only'}</p></div><Toggle label="Enable Voice Guidance" checked={settings.voice} onChange={value => updateSettings({ voice: value, sound: value })} /></div><AnimatePresence initial={false}>{settings.voice && <motion.div className="voice-dependent-settings" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}><div className="preference-field"><label>VOICE VOLUME</label><Segmented label="Voice volume" value={volumePreset} onChange={value => updateSettings({ volume: value === 'low' ? 35 : value === 'medium' ? 70 : 100 })} options={[{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }]} /></div><div className="preference-field"><label>SPEECH RATE</label><Segmented label="Speech rate" value={settings.speechRate} onChange={value => updateSettings({ speechRate: value })} options={[{ value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }, { value: 'very-fast', label: 'Very Fast' }]} /></div><button className="secondary-button voice-test-button" onClick={testVoice}><Play size={16} fill="currentColor" />Play voice sample</button></motion.div>}</AnimatePresence></div></section>
+      <section className="settings-group"><p className="settings-label">ROUTING</p><div className="settings-card"><div className="preference-field"><label>ROUTE PREFERENCE</label><Segmented label="Settings route preference" value={settings.routePreference} onChange={value => updateSettings({ routePreference: value })} options={[{ value: 'fastest', label: 'Fastest' }, { value: 'shortest', label: 'Shortest' }]} /></div><div className="setting-row"><div><h3>Avoid highways</h3><p>Prefer roads without motorways</p></div><Toggle label="Settings avoid highways" checked={settings.avoidHighways} onChange={value => updateSettings({ avoidHighways: value })} /></div><div className="setting-row"><div><h3>Avoid tolls</h3><p>Prefer toll-free roads</p></div><Toggle label="Settings avoid tolls" checked={settings.avoidTolls} onChange={value => updateSettings({ avoidTolls: value })} /></div></div></section>
+      <section className="settings-group"><p className="settings-label">ROUTING PROVIDER</p><div className="settings-card mapbox-settings"><div className="provider-heading"><span className="settings-row-icon"><KeyRound size={19} /></span><div><strong>Mapbox Directions</strong><p>Optional · live India routing</p></div></div><input className="text-input" type="password" value={settings.mapboxToken} onChange={e => updateSettings({ mapboxToken: e.target.value })} placeholder="Public Mapbox token" aria-label="Mapbox public access token" /><p className="field-note"><ShieldCheck size={13} />Stored on this device. Without a token, NavPod uses Valhalla motorcycle routing.</p></div></section>
+      <div className="voice-prompt-note"><Vibrate size={17} /><span>Voice prompts cover turns, straight guidance, U-turns and destination approach. Vibration remains available when voice is off.</span></div>
+    </motion.div>}
+  </AnimatePresence></div>;
+}

@@ -1,0 +1,105 @@
+/* Native 128 × 160 TFT navigation composition. No phone UI on page one. */
+.tft-ride-screen {
+  height: 100svh;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #191919;
+  touch-action: pan-y;
+}
+
+.tft-page {
+  width: min(100vw, 80svh);
+  height: min(100svh, 125vw);
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #222222;
+}
+
+.tft-navigation {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #222222;
+}
+
+.tft-navigation > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #222222;
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+.tft-road {
+  opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tft-road-enter .6s cubic-bezier(.4, 0, .2, 1) .25s forwards;
+  vector-effect: none;
+}
+
+.tft-rider {
+  transform-box: view-box;
+  will-change: transform;
+}
+
+.tft-turn {
+  transform-box: view-box;
+  will-change: transform, opacity;
+}
+
+.tft-turn-pulse {
+  animation: tft-turn-pulse .3s ease-in-out 1;
+}
+
+.tft-distance {
+  font-family: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+
+.tft-distance-unit {
+  fill: #FFFFFF;
+  letter-spacing: 0;
+}
+
+.tft-arrival {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #222222;
+}
+
+.tft-arrival > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+@keyframes tft-road-enter {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  20% { opacity: 1; }
+  100% { opacity: 1; stroke-dashoffset: 0; }
+}
+
+@keyframes tft-turn-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.12; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tft-road { animation: none; opacity: 1; stroke-dashoffset: 0; }
+  .tft-turn-pulse { animation: none; }
+}
